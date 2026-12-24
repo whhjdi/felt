@@ -118,8 +118,22 @@ Scripts/install-local.sh
 
 未设置 `INSTALLER_IDENTITY` 时只生成本地测试用的未签名安装包。可通过该变量指定安装器签名身份。脚本不执行 Apple 公证。
 
+### 持续集成
+
+提交到 `main` 或创建、更新 PR 时，[CI](https://github.com/whhjdi/felt/actions/workflows/ci.yml) 会并行运行两组检查，也可以手动触发。
+
+- macOS 在 Apple Silicon 上构建 Release 版应用，运行会话测试和离线契约测试。
+- 官网在 Linux 上用 `npm ci` 安装锁定的依赖，构建静态页面，检查下载链接和两套主题截图。
+
 ### GitHub Releases
 
-在 Actions 中手动运行 Release 可构建和测试 DMG，产物保存在本次运行的附件中。发布时请先同步更新 `project.yml` 和 Xcode 工程的版本号，再推送匹配的版本标签（如 `v0.1.0`）。工作流会在测试通过后发布 DMG 和 `SHA256SUMS`。
+1. 打开 [Release 工作流](https://github.com/whhjdi/felt/actions/workflows/release.yml)，点 **Run workflow**，选择 `main`。
+2. 选择 `bump`。默认 `patch`，无需填写版本号。自动模式以 GitHub 最新正式 Release 为基准，每次运行都会重新计算。只有选择 `custom` 时才填写 `custom_version`，例如 `0.1.1` 或 `v0.1.1`。
+3. 保持 `publish` 关闭即可试构建。从本次运行的 Artifacts 下载带版本号的压缩包，其中包含 DMG 和 `SHA256SUMS`。试构建不会创建标签、发布 Release 或占用版本号。
+4. 正式发布时，确认 `main` 指向预期提交，勾选 `publish`。如需锁定已测试的版本号，选择 `custom`。工作流重新构建、测试并校验安装包后，在本次提交上创建对应标签并发布 GitHub Release。已有标签不会被移动。
+
+例如，最新正式版为 `v0.1.0` 时，`patch` 生成 `v0.1.1`，`minor` 生成 `v0.2.0`，`major` 生成 `v1.0.0`。首次发布还没有正式版本时，请用 `custom`。手动构建不会修改源码中的默认版本。
+
+仍支持推送 `v*` 标签自动发布。使用这条路径前，需要同步更新 `project.yml` 和 Xcode 工程的版本号，构建出的应用版本必须与标签一致。
 
 [交互设计](Design/README.md) · [架构说明](Design/Architecture.md) · [听写会话状态机](Felt/Core/Session.swift)

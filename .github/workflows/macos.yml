@@ -1,0 +1,77 @@
+name: macOS build and tests
+on:
+  workflow_call:
+    inputs:
+      bump:
+        type: string
+        default: ''
+      custom_version:
+        type: string
+        default: ''
+      package:
+        type: boolean
+        default: false
+    outputs:
+      version:
+        value: ${{ jobs.build.outputs.version }}
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: macos-26
+    timeout-minutes: 25
+    outputs:
+      version: ${{ steps.app.outputs.version }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Test release version selection
+        run: bash Tests/release-version.sh
+      - name: Resolve manual build version
+        id: release
+        if: inputs.bump != ''
+        env:
+          GH_TOKEN: ${{ github.token }}
+          BUMP: ${{ inputs.bump }}
+          CUSTOM_VERSION: ${{ inputs.custom_version }}
+        run: |
+          version=$(Scripts/release-version.sh "$BUMP" "$CUSTOM_VERSION")
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+          echo "Selected Felt v$version"
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version: '1.26.x'
+          cache: false
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          version: '0.13.5'
+          enable-cache: false
+      - name: Build for Apple Silicon
+        id: app
+        env:
+          VERSION: ${{ steps.release.outputs.version }}
+        run: |
+          uv python install 3.12
+          echo "UV_BIN=$(command -v uv)" >> "$GITHUB_ENV"
+          Scripts/ci-build.sh "$VERSION"
+      - name: Run offline checks
+        run: Scripts/test.sh
+      - name: Package and verify DMG
+        if: inputs.package
+        env:
+          VERSION: ${{ steps.app.outputs.version }}
+        run: |
+          Scripts/dmg.sh
+          cd .build/packages
+          shasum -a 256 "Felt-$VERSION-arm64.dmg" > SHA256SUMS
+          echo "Felt v$VERSION · Apple Silicon · $GITHUB_SHA" >> "$GITHUB_STEP_SUMMARY"
+          cat SHA256SUMS >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: inputs.package
+        with:
+          name: Felt-${{ steps.app.outputs.version }}-arm64
+          path: .build/packages/
+          if-no-files-found: error
