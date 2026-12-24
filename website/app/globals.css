@@ -173,59 +173,158 @@ footer {
   width: 100%;
   height: 100%;
 }
-.player {
+.player,
+.processing,
+.review-card {
   position: relative;
-  justify-content: center;
-  gap: 16px;
-  color: white;
-  background: #111723;
-  border-radius: 999px;
-  min-width: 264px;
-  padding: 12px 24px 12px 12px;
   box-shadow:
-    0 16px 40px #123d8133,
-    0 4px 8px #13254318,
-    inset 0 1px 3px #ffffff52,
-    0 0 0 5px #92baff22;
+    0 12px 32px #0e1c3e26,
+    0 2px 6px #1627421a,
+    inset 0 0 0 0.75px #ffffff29;
+  background: #141416;
+  color: white;
+  border-radius: 15px;
+  font-size: 14px;
+  font-weight: 500;
+}
+.player {
+  gap: 10px;
+  height: 44px;
+  padding: 0 8px 0 6px;
+  max-width: min(336px, 94%);
+  min-width: 184px;
 }
 .player:hover {
-  transform: scale(1.04);
   color: white;
+  transform: scale(1.03);
 }
 .player:active {
   transform: scale(0.98);
 }
-.play {
-  width: 40px;
-  height: 40px;
-  display: grid;
-  place-items: center;
-  background: #fff;
-  color: #111723;
-  border-radius: 50%;
+.playing .caption {
+  min-width: 160px;
 }
-.playing .play {
-  color: #ff635c;
+.playing .timer {
+  min-width: 108px;
 }
-.bars {
+.player:not(:has(.stop)) {
+  padding-right: 14px;
+}
+.clock {
+  font-size: 15px;
+  font-weight: 600;
+  width: 46px;
+  font-variant-numeric: tabular-nums;
+}
+.draft {
+  overflow: hidden;
   display: flex;
+  justify-content: flex-end;
+  white-space: nowrap;
+}
+.draft span {
+  flex: none;
+}
+.felt-mark {
+  display: flex;
+  justify-content: center;
   gap: 2px;
-  align-items: center;
-  height: 40px;
-  color: #82caff;
+  transform: skewX(-11deg);
+  width: 32px;
+  flex: none;
+  color: #ff453a;
 }
-.bars i {
-  width: 3px;
-  border-radius: 99px;
+.felt-mark i {
   background: currentColor;
+  width: 4px;
+  height: 17px;
+  border-radius: 999px;
+  transform-origin: top;
 }
-.playing i {
-  animation: beat 0.68s var(--curve) infinite alternate;
+.felt-mark i:nth-child(2) {
+  height: 12px;
+  --amplitude: 1.45;
+  animation-delay: -0.32s;
+}
+.felt-mark i:nth-child(3) {
+  height: 6px;
+  --amplitude: 2.37;
+  animation-delay: -0.12s;
+}
+.playing .felt-mark i {
+  animation-name: beat;
+  animation-duration: 0.32s;
+  animation-timing-function: var(--curve);
+  animation-iteration-count: infinite;
+  animation-direction: alternate;
 }
 @keyframes beat {
   to {
-    transform: scaleY(0.26);
+    transform: scaleY(var(--amplitude, 0.76));
   }
+}
+.stop {
+  border: 1px solid #ffffff3d;
+  width: 28px;
+  height: 28px;
+  background: #ffffff14;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  flex: none;
+}
+.processing {
+  width: 116px;
+  line-height: 38px;
+}
+.review-card {
+  background: var(--bg);
+  color: var(--fg);
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  width: min(344px, 94%);
+  padding: 0 16px;
+  text-align: left;
+}
+.review-card header,
+.review-card div,
+.confirm {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+}
+.review-card header {
+  height: 40px;
+  color: var(--dim);
+}
+.review-card header span:last-child {
+  margin-left: auto;
+}
+.review-card .felt-mark {
+  color: var(--blue);
+  width: 16px;
+}
+.review-card p {
+  padding-bottom: 12px;
+  min-height: 38px;
+}
+.review-card div {
+  justify-content: flex-end;
+  height: 49px;
+  border-top: 1px solid var(--line);
+}
+.review-card button {
+  padding: 4px 8px;
+  border-radius: 9px;
+}
+.confirm {
+  background: var(--blue);
+  color: var(--bg);
+}
+.confirm:hover {
+  color: var(--bg);
+  opacity: 0.86;
 }
 .note {
   position: absolute;

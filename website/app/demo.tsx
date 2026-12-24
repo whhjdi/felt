@@ -4,7 +4,7 @@ import {
   Play,
   Stop,
   ArrowCounterClockwise,
-  Check,
+  ArrowElbowDownLeft,
   NotePencil,
 } from "@phosphor-icons/react/dist/ssr";
 const modes = ["声波", "随行", "审阅"];
@@ -15,16 +15,12 @@ const captions = [
 ];
 const raw = "明天下午两点，嗯不对，三点一起过一下设计稿";
 const result = "明天下午三点，一起过一下设计稿。";
-const heights = [
-  6, 10, 19, 12, 7, 16, 29, 21, 11, 16, 8, 5, 11, 18, 27, 35, 24, 12, 8, 17, 22,
-  14, 7, 5, 11, 18, 9, 5,
-];
-function Bars() {
+function Mark() {
   return (
-    <span aria-hidden className="bars">
-      {heights.map((height, i) => (
-        <i key={i} style={{ height, animationDelay: -i * 0.27 + "s" }} />
-      ))}
+    <span className="felt-mark" aria-hidden>
+      <i />
+      <i />
+      <i />
     </span>
   );
 }
@@ -99,18 +95,23 @@ export default function Demo() {
       return () => clearTimeout(id);
     }
   }, [phase, mode, playing]);
-  const action =
-    phase === "review"
-      ? "确认写入"
-      : phase === "done"
-        ? "重新体验"
-        : playing
-          ? held.current
-            ? "松开结束"
-            : "停止演示"
-          : phase === "polish"
-            ? "正在润色"
-            : "播放听写演示";
+  const draft = raw.slice(0, Math.ceil(elapsed / 155));
+  const seconds = Math.floor(elapsed / 1000);
+  const clock = [Math.floor(seconds / 60), seconds % 60]
+    .map((n) => String(n).padStart(2, "0"))
+    .join(":");
+  const action = playing
+    ? "停止演示"
+    : phase === "done"
+      ? "重新体验"
+      : "播放听写演示";
+  const hint = {
+    idle: "点击播放体验听写",
+    playing: held.current ? "松开结束" : "点击停止演示",
+    polish: "正在润色",
+    review: "确认后写入备忘录",
+    done: "点击重新体验",
+  }[phase];
   return (
     <div id="demo" className={"demo " + phase}>
       <div className="stage">
@@ -140,72 +141,88 @@ export default function Demo() {
             ))}
           </svg>
         </div>
-        {phase !== "idle" && (
+        {(playing || phase === "done" || phase === "polish") && (
           <div className="note">
             <span>
               <NotePencil size={18} />
-              {phase === "review" ? "审阅 · 确认后写入备忘录" : "备忘录"}
+              备忘录
             </span>
             <p aria-live="polite">
-              {phase === "done"
-                ? result
-                : playing && mode === 1
-                  ? raw.slice(0, Math.ceil(elapsed / 155))
-                  : phase === "review"
-                    ? result
-                    : phase === "polish"
-                      ? "正在整理口述内容…"
-                      : ""}
+              {phase === "done" ? result : ""}
               <b />
             </p>
           </div>
         )}
-        <button
-          className="player"
-          aria-label={action}
-          disabled={phase === "polish"}
-          onClick={() => {
-            held.current = false;
-            if (playing) set("polish");
-            else if (phase === "review") set("done");
-            else start();
-          }}
-        >
-          <span className="play">
+        {phase === "review" ? (
+          <form
+            className="review-card"
+            onSubmit={(e) => {
+              e.preventDefault();
+              set("done");
+            }}
+          >
+            <header>
+              <Mark />
+              审阅 · 备忘录<span>{result.length} 字</span>
+            </header>
+            <p>{result}</p>
+            <div>
+              <button type="button" onClick={reset}>
+                取消
+              </button>
+              <button className="confirm" autoFocus>
+                确认写入 <ArrowElbowDownLeft />
+              </button>
+            </div>
+          </form>
+        ) : phase === "polish" ? (
+          <div className="processing">•••　正在润色</div>
+        ) : (
+          <button
+            className={"player " + (mode === 0 ? "timer" : "caption")}
+            aria-label={action}
+            onClick={() => {
+              held.current = false;
+              if (playing) set("polish");
+              else start();
+            }}
+          >
+            <Mark />
             {playing ? (
-              <Stop weight="fill" />
-            ) : phase === "review" ? (
-              <Check weight="bold" />
-            ) : phase === "done" ? (
-              <ArrowCounterClockwise weight="bold" />
+              mode === 0 ? (
+                <span className="clock">{clock}</span>
+              ) : (
+                <span className="draft">
+                  <span>
+                    {draft || "正在听…"}
+                    {mode === 1 ? "▏" : ""}
+                  </span>
+                </span>
+              )
             ) : (
-              <Play weight="fill" />
+              <span className="grow text-left">{action}</span>
             )}
-          </span>
-          {playing || phase === "idle" ? (
-            <>
-              <Bars />
-              <span className="text-sm tabular-nums">
-                0:{String(Math.floor(elapsed / 1000)).padStart(2, "0")}
+            {(!playing || !held.current) && (
+              <span className="stop">
+                {playing ? (
+                  <Stop size={14} weight="fill" />
+                ) : phase === "done" ? (
+                  <ArrowCounterClockwise />
+                ) : (
+                  <Play size={14} weight="fill" />
+                )}
               </span>
-            </>
-          ) : (
-            action
-          )}
-        </button>
+            )}
+          </button>
+        )}
       </div>
       <p className="hint text-sm">
         {phase === "idle" && (
           <span className="hidden sm:inline">
             按住 <kbd>右 ⌥ Option</kbd> 或{" "}
           </span>
-        )}{" "}
-        {phase === "polish" || held.current
-          ? action
-          : phase === "idle"
-            ? "点击播放体验听写"
-            : "点击" + action}{" "}
-        <span className="muted">· 预设演示，不录音</span>
+        )}
+        {hint} <span className="muted">· 预设演示，不录音</span>
       </p>
       <div className="modes" role="group" aria-label="浮窗样式">
         {modes.map((m, i) => (
