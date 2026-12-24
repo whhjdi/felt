@@ -29,11 +29,25 @@ struct Checks {
     model.saveService(value, for: .audio)
     precondition(model.globalInput && Model(library: library).enabled)
     precondition(model.page == .welcome)
+    for page in [Model.Page.home, .history, .dictionary, .settings, .welcome] {
+      model.show(page)
+      precondition(model.localShortcutRoute == .floating)
+    }
+    model.show(.trial)
+    precondition(model.localShortcutRoute == .trial)
     model.show(.home)
     precondition(model.page == .home && model.engine == .audio)
     model.saveService(PolishSettings(mode: .formal, model: "another"), for: .audio)
     precondition(model.enabled && model.globalInput)
     model.enabled = false
+    model.show(.trial)
+    precondition(model.localShortcutRoute == .demo)
+    model.show(.history)
+    model.search = "保留搜索"
+    model.start(model.localShortcutRoute)
+    precondition(!model.busy && model.page == .history && model.search == "保留搜索")
+    precondition(model.headline == "听写已关闭")
+    model.show(.home)
     model.engine = .doubao
     model.saveService(value, for: .polish)
     let restored = Model(library: library)
@@ -213,6 +227,18 @@ struct Checks {
   @MainActor static func main() async throws {
     try await checkUtilities()
     for mode in Session.Presentation.allCases {
+      var floating = Model.Route.floating.makeSession(mode)
+      let floatingID = floating.id
+      for event in [Session.Event.press, .result([Segment(text: "示例", final: true)]),
+                    .release, .audioDrained, .done, .processed("示例。")] {
+        let effects = floating.handle(event, for: floatingID)
+        precondition(!effects.contains(.checkTarget) && !effects.contains(.copyResult))
+      }
+      precondition(floating.phase == .reviewing && floating.copyOnly)
+      precondition(floating.handle(.approve, for: floatingID) == [.copyResult])
+      precondition(!Model.Route.trial.makeSession(mode).copyOnly)
+      precondition(!Model.Route.external.makeSession(mode).copyOnly)
+
       var session = Session(mode)
       let id = session.id
       let events: [Session.Event] = [

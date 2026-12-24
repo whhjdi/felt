@@ -119,7 +119,7 @@ struct Sidebar: View {
     VStack(spacing: 3) {
       navItem(.home, "首页", "house")
       navItem(.history, "听写记录", "clock.arrow.circlepath", badge: model.library.all.count)
-      navItem(.trial, "试说区", "waveform", live: model.busy && model.route != .external)
+      navItem(.trial, "试说区", "waveform", live: model.busy && model.route.isTrial)
       navItem(.dictionary, "个人词典", "book.closed", badge: model.library.terms.count)
     }
   }

@@ -5,7 +5,7 @@ struct Trial: View {
   @Bindable var model: Model
   @State private var touching = false
   @State private var preview = false
-  private var active: Bool { model.busy && model.route != .external }
+  private var active: Bool { model.busy && model.route.isTrial }
   private var tapping: Bool {
     (active ? model.activation : model.shortcuts.primaryAction) == .toggle
   }
@@ -199,7 +199,10 @@ struct Trial: View {
 
   private var controlFooter: some View {
     HStack(spacing: 12) {
-      if !model.busy || model.phase == .capturing {
+      if model.busy && !active {
+        Text("请先在浮窗中结束本次听写").foregroundStyle(palette.muted)
+        Spacer()
+      } else if !model.busy || model.phase == .capturing {
         HStack(spacing: 7) {
           if model.busy {
             TallyDot(color: palette.crimson, pulse: true)

@@ -98,8 +98,8 @@ import AppKit
     recordingKeys = false
   }
   private func start(external: Bool, via action: ShortcutAction) {
-    if !external && model.page != .trial { model.show(.trial) }
-    model.start(external ? .external : (model.enabled ? .trial : .demo), via: action)
+    guard model.shortcutEdit == nil else { return }
+    model.start(external ? .external : model.localShortcutRoute, via: action)
   }
   private func releaseDictation() {
     guard model.seekingEditor else { model.release(); return }
@@ -159,7 +159,7 @@ import AppKit
     let swallowFn =
       event.type == .flagsChanged && code == 63 && model.globalInput && model.shortcuts.usesStandaloneFn
     let swallowing = (event.type == .keyUp && consumed.remove(code) != nil) || swallowFn
-    guard editing || model.seekingEditor || (external ? model.globalInput : model.acceptsKey) else {
+    guard editing || model.seekingEditor || (external ? model.globalInput : NSApp.isActive) else {
       gesture.reset()
       return swallowing
     }

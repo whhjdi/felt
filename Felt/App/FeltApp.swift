@@ -142,7 +142,7 @@ private final class FloatingPanel: NSPanel {
     panel.collectionBehavior = [.canJoinAllSpaces, .fullScreenAuxiliary, .ignoresCycle]
     keys.reviewVisible = { [weak self] in
       guard let self else { return false }
-      if model.route == .external {
+      if !model.route.isTrial {
         return panel.isVisible && !panel.ignoresMouseEvents && panel.isOnActiveSpace
       }
       return model.page == .trial && window.isKeyWindow && window.attachedSheet == nil
@@ -250,7 +250,7 @@ private final class FloatingPanel: NSPanel {
     model.markFocusChange()
     keys.reset()
     guard model.phase == .capturing else { return }
-    if model.route == .external { model.release() } else { model.cancel() }
+    if !model.route.isTrial { model.release() } else { model.cancel() }
   }
   @objc nonisolated private func audioDevicesChanged(_ notification: Notification) {
     guard let device = notification.object as? AVCaptureDevice, device.hasMediaType(.audio) else { return }
@@ -292,7 +292,7 @@ private final class FloatingPanel: NSPanel {
   }
   private func open(_ page: Model.Page) {
     popover.performClose(nil)
-    if model.page == .trial && page != .trial && model.route != .external {
+    if model.page == .trial && page != .trial && model.route.isTrial {
       keys.reset()
       model.cancel(silent: true)
     }
@@ -317,7 +317,7 @@ private final class FloatingPanel: NSPanel {
   func windowWillClose(_ notification: Notification) {
     model.shortcutEdit = nil
     model.micCheck.stop()
-    if model.route != .external {
+    if model.route.isTrial {
       keys.reset()
       model.cancel(silent: true)
     }
@@ -328,7 +328,7 @@ private final class FloatingPanel: NSPanel {
     model.backend.stop()
   }
   private func present() {
-    if model.page == .trial && model.route != .external && model.busy {
+    if model.page == .trial && model.route.isTrial && model.busy {
       panel.dismiss(animated: false)
       return
     }
@@ -345,7 +345,9 @@ private final class FloatingPanel: NSPanel {
       Target.inlineOrigin(anchor: $0, size: size, area: area)
     } ?? NSPoint(x: area.midX - size.width / 2, y: area.minY + 42)
     if hud.review, let host = panel.contentView as? NSHostingView<Overlay> {
-      host.rootView = Overlay(model: model, returnEnabled: keys.canInterceptReturn, panelHosted: true)
+      host.rootView = Overlay(
+        model: model, returnEnabled: model.route == .floating || keys.canInterceptReturn,
+        panelHosted: true)
     }
     panel.ignoresMouseEvents = !hud.review && !hud.canStop
     let frame = NSRect(origin: origin, size: size).integral

@@ -4,7 +4,15 @@ import Observation
 
 @MainActor @Observable final class Model {
   enum Page { case home, history, dictionary, settings, trial, welcome }
-  enum Route { case demo, trial, external }
+  enum Route {
+    case demo, trial, floating, external
+
+    var isTrial: Bool { self == .demo || self == .trial }
+
+    func makeSession(_ presentation: Session.Presentation) -> Session {
+      Session(presentation, copyOnly: self == .floating)
+    }
+  }
   let library: Library
 
   init(
@@ -170,7 +178,9 @@ import Observation
   private var peakLevel: Double?
   var phase: Session.Phase { session.phase }
   var busy: Bool { ![.idle, .completed, .cancelled].contains(phase) }
-  var acceptsKey: Bool { NSApp.isActive && (page == .home || page == .trial || (page == .history && search == nil)) }
+  var localShortcutRoute: Route {
+    page == .trial ? (enabled ? .trial : .demo) : .floating
+  }
   var undoEntry: Entry?
 
   func refresh() {
@@ -267,6 +277,10 @@ import Observation
   }
   func start(_ kind: Route, via action: ShortcutAction = .toggle) {
     guard !busy, !pasting, !micCheck.active, !probing else { return }
+    if kind == .floating && (!enabled || !hasMic || !channelConfigured) {
+      feedback(indicator)
+      return
+    }
     if kind != .demo { recent.update(nil) }
     guard kind == .demo || (enabled && hasMic) else {
       settings(.voice)
@@ -302,7 +316,7 @@ import Observation
     invalidated = false
     activation = action
     route = kind
-    session = Session(presentation)
+    session = kind.makeSession(presentation)
     inlineAnchor = presentation == .inline && target?.copyOnly == false ? target?.inlineAnchor : nil
     sessionAudio = audio
     sessionPolish = kind == .demo ? PolishSettings() : engine.textProcessing(polish)
@@ -710,7 +724,7 @@ import Observation
       }
     }
     let effects = session.handle(event, for: id)
-    if route == .external {
+    if !route.isTrial {
       switch event {
       case .result
       where session.presentation != .dot && [.capturing, .draining, .finalizing].contains(phase),
@@ -752,7 +766,7 @@ import Observation
       case .checkTarget:
         dispatch(
           .targetValidated(
-            route != .external
+            route.isTrial
               || (!invalidated && target?.copyOnly == false && target?.stillMatches() == true)))
       case .writeOnce(let text):
         if route == .external {
@@ -766,9 +780,11 @@ import Observation
           } else {
             dispatch(.writeAcknowledged(false))
           }
-        } else {
+        } else if route.isTrial {
           trialText += text
           dispatch(.writeAcknowledged(true))
+        } else {
+          dispatch(.writeAcknowledged(false))
         }
       case .tearDown:
         targetWatch?.cancel()

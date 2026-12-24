@@ -55,11 +55,12 @@ struct Session {
   }
   let id: UUID
   let presentation: Presentation
-  private(set) var copyOnly = false
+  private(set) var copyOnly: Bool
   private(set) var phase = Phase.idle
   private(set) var text = ""
 
-  init(_ presentation: Presentation) {
+  init(_ presentation: Presentation, copyOnly: Bool = false) {
+    self.copyOnly = copyOnly
     self.id = UUID()
     self.presentation = presentation
   }
