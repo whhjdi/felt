@@ -130,8 +130,9 @@ private func selection(_ field: AXUIElement) -> CFRange? {
     let window = element(root, kAXFocusedWindowAttribute)
     // Never search for an arbitrary editable sibling in a window with multiple inputs.
     var candidates: [AXUIElement] = []
-    func add(_ candidate: AXUIElement?) throws {
-      guard let candidate, !candidates.contains(where: { CFEqual($0, candidate) }) else { return }
+    @MainActor func add(_ candidate: AXUIElement?) throws {
+      guard let candidate else { return }
+      for existing in candidates where CFEqual(existing, candidate) { return }
       var owner: pid_t = 0
       guard AXUIElementGetPid(candidate, &owner) == .success, owner == pid else { return }
       AXUIElementSetMessagingTimeout(candidate, 0.18)
