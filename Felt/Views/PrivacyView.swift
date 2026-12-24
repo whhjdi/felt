@@ -11,7 +11,7 @@ extension Preferences {
       divider
       row("calendar", "自动清理", "同时清理过期的记录和草稿，保留个人词典。") {
         ChoiceField(
-          label: "自动清理", selection: Binding(get: { model.privacy.retention }, set: changeRetention),
+          label: "自动清理", selection: Binding(get: { model.privacy.retention }, set: { changeRetention($0) }),
           values: Retention.allCases, title: { $0.title })
       }
       if !model.library.all.isEmpty || model.recent.entry != nil || !model.trialText.isEmpty {

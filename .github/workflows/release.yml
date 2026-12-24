@@ -32,7 +32,7 @@ jobs:
           echo "UV_BIN=$(command -v uv)" >> "$GITHUB_ENV"
           xcodebuild -quiet -project Felt.xcodeproj -scheme Felt -configuration Release \
             -destination 'platform=macOS,arch=arm64' -derivedDataPath .build/release \
-            UV_BIN="$(command -v uv)" UV_PYTHON=3.12 build
+            UV_BIN="$(command -v uv)" UV_PYTHON=3.12 SWIFT_COMPILATION_MODE=incremental build
           version=$(plutil -extract CFBundleShortVersionString raw "$FELT_APP_PATH/Contents/Info.plist")
           [[ "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]
           if [[ "$GITHUB_EVENT_NAME" == push && "$GITHUB_REF_NAME" != "v$version" ]]; then
