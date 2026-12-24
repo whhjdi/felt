@@ -1,0 +1,27 @@
+name: Felt
+targets:
+  Felt:
+    type: application
+    platform: macOS
+    deploymentTarget: "14.0"
+    sources: [Felt]
+    postBuildScripts:
+      - name: Build offline recognition
+        script: '"$SRCROOT/Scripts/offline.sh" "$TARGET_BUILD_DIR/$CONTENTS_FOLDER_PATH"'
+        basedOnDependencyAnalysis: false
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.signcl.felt
+        SWIFT_VERSION: "6.0"
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        GENERATE_INFOPLIST_FILE: YES
+        ENABLE_USER_SCRIPT_SANDBOXING: NO
+        INFOPLIST_KEY_NSMicrophoneUsageDescription: "听写时将语音发送到你选择的云端识别服务。麦克风检测只在本机进行。"
+        MARKETING_VERSION: "0.1.0"
+        CURRENT_PROJECT_VERSION: 1
+        CODE_SIGN_IDENTITY: "-"
+schemes:
+  Felt:
+    build:
+      targets:
+        Felt: all
