@@ -2,7 +2,7 @@
 
 Felt 是一款 macOS 语音输入工具。在备忘录、邮件或编辑器里轻按一次 **右 Option（⌥）**，说完再按一次，文字就会写入光标所在的位置。还没想好写在哪儿？先说，结束时再复制全文。
 
-支持 Apple Silicon · macOS 14 及以上 · [下载最新 DMG](https://github.com/whhjdi/felt/releases/latest)
+支持 Apple Silicon · macOS 14 及以上 · [官网与在线演示](https://felt-mac.vercel.app/) · [下载最新 DMG](https://github.com/whhjdi/felt/releases/latest)
 
 GitHub 发布版使用临时签名，未经 Apple 公证，macOS 可能会阻止打开。该版本可使用本地模型和语音大模型，无法加载要求同证书签名的插件。
 
