@@ -68,7 +68,7 @@ nav,
 .primary,
 .player,
 .modes,
-.note span,
+.note > span,
 .link,
 summary {
   display: flex;
@@ -218,12 +218,13 @@ footer {
 }
 .draft {
   overflow: hidden;
-  display: flex;
-  justify-content: flex-end;
+  direction: rtl;
+  text-overflow: ellipsis;
   white-space: nowrap;
 }
 .draft span {
-  flex: none;
+  direction: ltr;
+  unicode-bidi: isolate;
 }
 .felt-mark {
   display: flex;
@@ -338,15 +339,43 @@ footer {
   padding: 12px 16px;
   animation: rise 0.5s var(--curve);
 }
-.note span {
+.note > span {
   gap: 8px;
   color: var(--dim);
   font-size: var(--text-sm);
   margin-bottom: 8px;
 }
-.note b {
-  border-right: 2px solid var(--blue);
-  margin-left: 2px;
+.editor {
+  min-height: 80px;
+}
+.caret {
+  display: inline-block;
+  position: relative;
+  vertical-align: middle;
+  height: 20px;
+  width: 2px;
+}
+.caret b {
+  display: block;
+  height: 100%;
+  background: var(--blue);
+}
+.caret .player {
+  position: absolute;
+  left: 0;
+  top: calc(100% + 8px);
+  width: max-content;
+  max-width: min(336px, 92vw - 34px);
+  transform-origin: top left;
+  transform: none;
+}
+.caret .player:hover .stop {
+  background: #ffffff36;
+}
+.note + .player,
+.note + .processing {
+  position: absolute;
+  bottom: 48px;
 }
 .hint {
   margin-top: -32px;
@@ -419,6 +448,16 @@ article p,
 li p,
 details p {
   line-height: 1.75;
+}
+.screenshot {
+  overflow: hidden;
+  border-radius: 16px;
+  border: 1px solid var(--line);
+  box-shadow: 0 12px 32px #0e1c3e12;
+}
+:root:not([data-theme="dark"]) .screenshot [data-mode="dark"],
+[data-theme="dark"] .screenshot [data-mode="light"] {
+  display: none;
 }
 figure {
   background: var(--tint);
@@ -611,7 +650,7 @@ footer {
   .note {
     top: 0;
   }
-  .player {
+  .stage > .player {
     margin-top: 24px;
   }
   .hint {

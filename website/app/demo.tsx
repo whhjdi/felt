@@ -10,7 +10,7 @@ import {
 const modes = ["声波", "随行", "审阅"];
 const captions = [
   "只显示声波和时长，松开后写入。",
-  "文字随光标出现，松开后直接写入。",
+  "在光标下方实时显示草稿，松开后写入。",
   "说完先核对全文，确认后再写入。",
 ];
 const raw = "明天下午两点，嗯不对，三点一起过一下设计稿";
@@ -38,7 +38,9 @@ export default function Demo() {
     set("idle");
     tick(0);
   }
+  const began = useRef(0);
   function start() {
+    began.current = performance.now();
     tick(0);
     set("playing");
   }
@@ -82,9 +84,8 @@ export default function Demo() {
   }, []);
   useEffect(() => {
     if (playing) {
-      const begin = performance.now();
       const id = setInterval(() => {
-        const t = performance.now() - begin;
+        const t = performance.now() - began.current;
         tick(t);
         if (!held.current && t >= 4200) set("polish");
       }, 80);
@@ -112,6 +113,45 @@ export default function Demo() {
     review: "确认后写入备忘录",
     done: "点击重新体验",
   }[phase];
+  const inline = mode === 1 && playing;
+  const player = (
+    <button
+      className={"player " + (mode === 0 ? "timer" : "caption")}
+      aria-label={action}
+      onClick={() => {
+        held.current = false;
+        if (playing) set("polish");
+        else start();
+      }}
+    >
+      <Mark />
+      {playing ? (
+        mode === 0 ? (
+          <span className="clock">{clock}</span>
+        ) : (
+          <span className="draft">
+            <span>
+              {draft || "正在听…"}
+              {mode === 1 ? "▏" : ""}
+            </span>
+          </span>
+        )
+      ) : (
+        <span className="grow text-left">{action}</span>
+      )}
+      {(!playing || !held.current) && (
+        <span className="stop">
+          {playing ? (
+            <Stop size={14} weight="fill" />
+          ) : phase === "done" ? (
+            <ArrowCounterClockwise />
+          ) : (
+            <Play size={14} weight="fill" />
+          )}
+        </span>
+      )}
+    </button>
+  );
   return (
     <div id="demo" className={"demo " + phase}>
       <div className="stage">
@@ -147,10 +187,13 @@ export default function Demo() {
               <NotePencil size={18} />
               备忘录
             </span>
-            <p aria-live="polite">
-              {phase === "done" ? result : ""}
-              <b />
-            </p>
+            <div className="editor">
+              <span aria-live="polite">{phase === "done" ? result : ""}</span>
+              <span className="caret">
+                <b />
+                {inline && player}
+              </span>
+            </div>
           </div>
         )}
         {phase === "review" ? (
@@ -178,42 +221,7 @@ export default function Demo() {
         ) : phase === "polish" ? (
           <div className="processing">•••　正在润色</div>
         ) : (
-          <button
-            className={"player " + (mode === 0 ? "timer" : "caption")}
-            aria-label={action}
-            onClick={() => {
-              held.current = false;
-              if (playing) set("polish");
-              else start();
-            }}
-          >
-            <Mark />
-            {playing ? (
-              mode === 0 ? (
-                <span className="clock">{clock}</span>
-              ) : (
-                <span className="draft">
-                  <span>
-                    {draft || "正在听…"}
-                    {mode === 1 ? "▏" : ""}
-                  </span>
-                </span>
-              )
-            ) : (
-              <span className="grow text-left">{action}</span>
-            )}
-            {(!playing || !held.current) && (
-              <span className="stop">
-                {playing ? (
-                  <Stop size={14} weight="fill" />
-                ) : phase === "done" ? (
-                  <ArrowCounterClockwise />
-                ) : (
-                  <Play size={14} weight="fill" />
-                )}
-              </span>
-            )}
-          </button>
+          !inline && player
         )}
       </div>
       <p className="hint text-sm">

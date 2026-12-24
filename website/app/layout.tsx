@@ -10,12 +10,17 @@ export const metadata = {
   ),
   title,
   description,
-  openGraph: { title, description, locale: "zh_CN", images: ["/home.png"] },
+  openGraph: {
+    title,
+    description,
+    locale: "zh_CN",
+    images: ["/home-dark.png"],
+  },
   twitter: {
     card: "summary_large_image",
     title,
     description,
-    images: ["/home.png"],
+    images: ["/home-dark.png"],
   },
 };
 export default function Layout({ children }: { children: React.ReactNode }) {

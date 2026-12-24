@@ -41,19 +41,32 @@ const faq = [
     "Felt 不保存录音，听写记录默认关闭。词典、手动保存的草稿和开启后的记录以明文保存在本机。关闭记录不会清除已有内容，可在「隐私与记录」里手动清理。",
   ],
 ];
+function Screenshot({ page, alt }: { page: "home" | "trial"; alt: string }) {
+  return (
+    <div className="screenshot">
+      {["light", "dark"].map((theme) => (
+        <img
+          key={theme}
+          data-mode={theme}
+          src={`/${page}-${theme}.png`}
+          alt={alt}
+          loading="lazy"
+          width={1880}
+          height={1320}
+        />
+      ))}
+    </div>
+  );
+}
 function Download() {
   return (
     <div className="download">
-      <a
-        className="primary"
-        href={repo + "/releases/download/v0.1.0/Felt-0.1.0-arm64.dmg"}
-      >
+      <a className="primary" href={repo + "/releases/latest"}>
         <AppleLogo weight="fill" size={22} />
         下载 macOS 版
       </a>
       <p className="text-sm muted mt-3">
-        <a href={repo + "/releases/tag/v0.1.0"}>v0.1.0</a>　·　Apple
-        Silicon　·　macOS 14+
+        GitHub Releases　·　Apple Silicon　·　macOS 14+
       </p>
     </div>
   );
@@ -106,10 +119,9 @@ export default function Home() {
             </article>
           </div>
           <figure>
-            <img
-              src="/home.png"
+            <Screenshot
+              page="home"
               alt="Felt 客户端首页，展示听写快捷键、今日统计和最近记录"
-              loading="lazy"
             />
             <figcaption>Felt for Mac　·　听写概览</figcaption>
           </figure>
@@ -156,9 +168,8 @@ export default function Home() {
               查看模型配置指南 <ArrowUpRight />
             </a>
           </div>
-          <img
-            loading="lazy"
-            src="/trial.png"
+          <Screenshot
+            page="trial"
             alt="Felt 试说区和声波、随行、审阅三种浮窗"
           />
         </section>
