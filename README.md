@@ -2,13 +2,15 @@
 
 Felt 是一款 macOS 语音输入工具。在备忘录、邮件或编辑器里轻按一次 **右 Option（⌥）**，说完再按一次，文字就会写入光标所在的位置。还没想好写在哪儿？先说，结束时再复制全文。
 
-支持 Apple Silicon · macOS 14 及以上
+支持 Apple Silicon · macOS 14 及以上 · [下载最新 DMG](https://github.com/whhjdi/felt/releases/latest)
+
+GitHub 发布版使用临时签名，未经 Apple 公证，macOS 可能会阻止打开。该版本可使用本地模型和语音大模型，无法加载要求同证书签名的插件。
 
 ![Felt 深色首页，展示听写快捷键、今日统计和最近记录](Docs/Images/home.png)
 
 ## 第一次听写
 
-1. 将 `Felt.app` 拖入「应用程序」并打开。从源码构建请看[开发与构建](#开发与构建)。
+1. 双击打开 `Felt-版本号-arm64.dmg`，将左侧的 Felt 拖到右侧的「应用程序」文件夹。复制完成后推出磁盘映像，从「应用程序」打开 Felt。从源码构建请看[开发与构建](#开发与构建)。
 2. 首次打开会自动显示引导。点「体验离线演示」即可在试说区练习快捷键，无需麦克风或模型。点「下一步」即可授权麦克风、选择识别渠道并启用听写，完成后点「进入首页」。以后可从「设置 → 通用 → 初次使用引导」重新查看。
 3. 在引导里选择[识别渠道](#选择识别渠道)，添加本地模型目录、配置语音大模型或安装识别插件。跳过引导后也可以在「设置 → 听写」中配置。
 4. 要在其他应用里输入，请在「系统设置 → 隐私与安全性 → 辅助功能」中允许 Felt。把光标放到输入框里，轻按 **右 Option（⌥）** 开始。
@@ -107,5 +109,15 @@ Scripts/install-local.sh
 ```
 
 脚本会构建、签名、运行测试并验证签名一致性，再替换「应用程序」中的 Felt。加 `--build-only` 可仅构建和验证。请沿用原签名身份，保留 `~/Library/Application Support/Felt/Signing/` 中的指纹文件。本机自签名版本未经 Apple 公证。
+
+### 制作 macOS 安装包
+
+运行 `Scripts/install-local.sh --build-only` 后执行 `Scripts/dmg.sh` 制作带拖放指引的 DMG。也可用 `Scripts/package.sh` 制作 PKG。两种产物均保存在 `.build/packages/`。安装目标为 `/Applications/Felt.app`，可选插件单独分发。DMG 脚本使用 uv 运行 dmgbuild 并校验磁盘映像，PKG 脚本会解包核对应用内容和代码签名。
+
+未设置 `INSTALLER_IDENTITY` 时只生成本地测试用的未签名安装包。可通过该变量指定安装器签名身份。脚本不执行 Apple 公证。
+
+### GitHub Releases
+
+在 Actions 中手动运行 Release 可构建和测试 DMG，产物保存在本次运行的附件中。发布时请先同步更新 `project.yml` 和 Xcode 工程的版本号，再推送匹配的版本标签（如 `v0.1.0`）。工作流会在测试通过后发布 DMG 和 `SHA256SUMS`。
 
 [交互设计](Design/README.md) · [架构说明](Design/Architecture.md) · [听写会话状态机](Felt/Core/Session.swift)
